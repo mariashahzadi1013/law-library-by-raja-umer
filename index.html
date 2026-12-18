@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Law Library by Raja Umer — AI Legal Workspace for Students &amp; Lawyers</title>
+<meta name="description" content="Law Library by Raja Umer: AI legal chat, exam preparation, and a guided case builder for law students and practicing lawyers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">⚖️</div>
+    <div>
+      <h1>Law Library by Raja Umer</h1>
+      <p>AI Legal Workspace</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="mode-switcher" role="tablist" aria-label="Workspace mode">
+      <button id="mode-student" class="mode-btn active" role="tab" aria-selected="true">🎓 Student Hub</button>
+      <button id="mode-lawyer" class="mode-btn" role="tab" aria-selected="false">💼 Lawyer Workspace</button>
+    </div>
+    <button type="button" id="download-data" class="btn btn-download" title="Download a JSON export of your saved questions, history, exam progress and case drafts stored on this device">⬇ Download my data</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Main sections">
+  <button class="tab active" data-tab="chat">💬 AI Legal Chat</button>
+  <button class="tab" data-tab="exam">📚 Exam Prep</button>
+  <button class="tab" data-tab="case">🗂️ Case Builder</button>
+  <button class="tab" data-tab="saved">🔖 Saved &amp; History</button>
+</nav>
+
+<main>
+  <section id="panel-chat" class="panel active" aria-label="AI Legal Chat">
+    <div class="panel-head">
+      <div>
+        <h2>AI Legal Chat</h2>
+        <p id="chat-subtitle">Ask any law question and get a structured, exam-ready answer.</p>
+      </div>
+      <div class="segmented" role="group" aria-label="Chat context">
+        <button id="ctx-student" class="seg active">Student Study Mode</button>
+        <button id="ctx-lawyer" class="seg">Lawyer Drafting Mode</button>
+      </div>
+    </div>
+    <div class="suggestions" id="suggestions" aria-label="Suggested questions"></div>
+    <div id="chat-thread" class="chat-thread" aria-live="polite"></div>
+    <form id="chat-form" class="chat-form">
+      <label class="sr-only" for="chat-input">Your legal question</label>
+      <textarea id="chat-input" rows="2" placeholder="e.g. What is the doctrine of stare decisis?" required></textarea>
+      <button type="submit" class="btn btn-gold" id="chat-send">Ask Law Library</button>
+    </form>
+    <p class="disclaimer">Law Library by Raja Umer provides general legal information for study and drafting support. It is not legal advice and does not create a lawyer–client relationship. Always verify with primary sources and qualified counsel.</p>
+  </section>
+
+  <section id="panel-exam" class="panel" aria-label="Exam Preparation">
+    <div class="panel-head">
+      <div>
+        <h2>Exam Preparation Hub</h2>
+        <p>Flashcards, confidence tracking, and IRAC issue-spotting practice.</p>
+      </div>
+      <div class="streak" id="streak-box" aria-label="Study progress"></div>
+    </div>
+    <div class="filters">
+      <label>Subject
+        <select id="fc-subject"><option value="">All subjects</option></select>
+      </label>
+      <label>Status
+        <select id="fc-status">
+          <option value="">All cards</option>
+          <option value="mastered">Mastered</option>
+          <option value="review">Review Again</option>
+          <option value="unrated">Not rated yet</option>
+        </select>
+      </label>
+      <span id="fc-count" class="muted"></span>
+    </div>
+    <div id="flashcards" class="card-grid"></div>
+
+    <h3 class="section-title">Practice Question &amp; Issue-Spotting Builder (IRAC)</h3>
+    <div class="card">
+      <div class="filters">
+        <label>Subject
+          <select id="irac-subject"></select>
+        </label>
+        <button class="btn btn-gold" id="irac-generate" type="button">Generate practice prompt</button>
+      </div>
+      <div id="irac-prompt" class="prompt-box muted">Pick a subject and generate a prompt to begin.</div>
+      <div id="irac-hints"></div>
+      <div class="irac-grid">
+        <label>Issue<textarea id="irac-issue" rows="3" placeholder="What legal issue(s) does the problem raise?"></textarea></label>
+        <label>Rule<textarea id="irac-rule" rows="3" placeholder="State the governing rule / principle / authority."></textarea></label>
+        <label>Application<textarea id="irac-application" rows="3" placeholder="Apply the rule to the facts, both sides."></textarea></label>
+        <label>Conclusion<textarea id="irac-conclusion" rows="3" placeholder="Your reasoned conclusion."></textarea></label>
+      </div>
+      <div class="row">
+        <button class="btn btn-gold" id="irac-check" type="button">Check my answer</button>
+        <button class="btn" id="irac-save" type="button">Save attempt to history</button>
+      </div>
+      <div id="irac-feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="panel-case" class="panel" aria-label="Case Builder">
+    <div class="panel-head">
+      <div>
+        <h2>Case Builder</h2>
+        <p>A simple guided workflow — pick a matter type, fill four fields, get a structured draft.</p>
+      </div>
+    </div>
+    <div class="steps" aria-hidden="true"><span>1 · Matter type</span><span>2 · Guided fields</span><span>3 · Draft</span></div>
+    <div id="matter-types" class="matter-grid" role="radiogroup" aria-label="Matter type"></div>
+    <form id="case-form" class="card">
+      <label>Parties Involved
+        <input id="case-parties" type="text" placeholder="e.g. Ahmed Khan (Claimant) v. City Traders (Pvt) Ltd (Respondent)" required>
+      </label>
+      <label>Key Facts &amp; Timeline
+        <textarea id="case-facts" rows="4" placeholder="What happened, in date order?" required></textarea>
+      </label>
+      <label>Relief / Objective Sought
+        <textarea id="case-relief" rows="3" placeholder="What outcome are you seeking?" required></textarea>
+      </label>
+      <label>Jurisdiction / Notes
+        <textarea id="case-jurisdiction" rows="2" placeholder="e.g. Lahore, Pakistan — Civil Court; limitation period to check"></textarea>
+      </label>
+      <button class="btn btn-gold" type="submit">Generate structured draft</button>
+    </form>
+    <div id="draft-box" class="card" hidden>
+      <div class="row spread">
+        <h3 id="draft-title">Draft</h3>
+        <div class="row">
+          <button class="btn" id="draft-copy" type="button">Copy to clipboard</button>
+          <button class="btn" id="draft-download" type="button">Download .txt</button>
+        </div>
+      </div>
+      <label class="sr-only" for="draft-text">Generated draft (editable)</label>
+      <textarea id="draft-text" rows="18" class="draft-text"></textarea>
+      <p class="muted" id="draft-status"></p>
+    </div>
+    <h3 class="section-title">Recent workspace history</h3>
+    <div id="draft-history" class="list"></div>
+  </section>
+
+  <section id="panel-saved" class="panel" aria-label="Saved questions and history">
+    <div class="panel-head">
+      <div>
+        <h2>Saved &amp; History</h2>
+        <p>Your bookmarked questions and everything you have asked, saved on this device.</p>
+      </div>
+      <button class="btn btn-danger" id="clear-all" type="button">Clear all my data</button>
+    </div>
+    <div class="filters">
+      <label>Search
+        <input id="saved-search" type="search" placeholder="Search questions, answers, tags…">
+      </label>
+      <div id="tag-filters" class="tag-row" aria-label="Filter by tag"></div>
+    </div>
+    <h3 class="section-title">🔖 Saved Questions</h3>
+    <div id="saved-list" class="list"></div>
+    <h3 class="section-title">🕘 Search History</h3>
+    <div id="history-list" class="list"></div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Law Library by Raja Umer</strong> — built for law students and practicing lawyers. General legal information only, not legal advice.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/app.js" defer></script>
+</body>
+</html>
